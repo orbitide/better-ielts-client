@@ -1,9 +1,18 @@
+'use client'
+
 import Link from 'next/link'
-import { LayoutDashboard, BookMarked, Headphones, PenLine, Mic, ClipboardList, Brain, CalendarDays, BarChart3, Calculator, GraduationCap, PhoneCall } from 'lucide-react'
+import { LayoutDashboard, BookMarked, Headphones, PenLine, Mic, ClipboardList, Brain, CalendarDays, CreditCard, Calculator, GraduationCap, PhoneCall } from 'lucide-react'
 import { BrandMark } from './BrandMark'
 import { BrandName } from './BrandName'
 import { SidebarNavLink } from './SidebarNavLink'
+import { useAuthStore } from '@/lib/store/auth-store'
 import { cn } from '@/lib/utils'
+
+const planLabel: Record<string, string> = {
+  free: 'Free plan',
+  pro: 'Pro plan',
+  elite: 'Elite plan',
+}
 
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -23,6 +32,8 @@ const navItems = [
 ]
 
 export function AppSidebar({ className }: { className?: string }) {
+  const plan = useAuthStore((s) => s.user?.plan) ?? 'free'
+
   return (
     <aside className={cn('flex flex-col h-full', className)}>
       {/* Logo */}
@@ -59,9 +70,9 @@ export function AppSidebar({ className }: { className?: string }) {
 
       {/* Bottom section */}
       <div className="border-t border-sidebar-border p-3 shrink-0">
-        <SidebarNavLink href="/dashboard">
-          <BarChart3 />
-          <span>Progress</span>
+        <SidebarNavLink href="/subscription">
+          <CreditCard />
+          <span>{planLabel[plan] ?? planLabel.free}</span>
         </SidebarNavLink>
       </div>
     </aside>

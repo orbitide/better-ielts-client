@@ -24,9 +24,9 @@ export function ProfileMenu() {
 
   const firstName = user.name.split(' ')[0]
 
-  function handleLogout() {
-    logout()
-    router.push('/login')
+  async function handleLogout() {
+    await logout()
+    router.replace('/login')
   }
 
   return (
