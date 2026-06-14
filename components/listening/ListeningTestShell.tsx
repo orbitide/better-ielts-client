@@ -313,6 +313,28 @@ function ListeningQuestionItem({ question }: { question: ListeningQuestion }) {
     )
   }
 
+  if (question.type === 'fill-blank') {
+    const parts = question.stem.split(/\{\{.*?\}\}/)
+    return (
+      <p className="text-sm font-medium leading-loose">
+        <span className="text-muted-foreground mr-1.5">{question.questionNumber}.</span>
+        {parts.map((part, i) => (
+          <span key={i}>
+            <span className="whitespace-pre-wrap">{part}</span>
+            {i < parts.length - 1 && (
+              <Input
+                value={answers[question.id] ?? ''}
+                onChange={(e) => setAnswer(question.id, e.target.value)}
+                placeholder="…"
+                className="mx-1 inline-flex h-7 w-32 text-sm align-middle"
+              />
+            )}
+          </span>
+        ))}
+      </p>
+    )
+  }
+
   return (
     <div className="space-y-2">
       <p className="text-sm font-medium">

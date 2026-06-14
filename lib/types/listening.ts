@@ -64,6 +64,8 @@ export type McqGroupQuestion = {
   text: string
   options: McqOption[]
   correctAnswer: string
+  answerCount?: number      // 2 or 3 when this sub-question requires choosing multiple letters
+  correctAnswers?: string[] // set of correct letters when answerCount > 1
 }
 
 export type McqGroupNode = {
@@ -102,7 +104,23 @@ export type ImageLabelNode = {
   points: ImageLabelPoint[]
 }
 
-export type ListeningLayoutNode = TableNode | McqGroupNode | GapFillNode | ImageLabelNode
+export type FlowChartBlock =
+  | { type: 'text'; value: string }
+  | { type: 'input'; inputId: string; questionNumber: number; correctAnswer: string }
+
+export type FlowChartStep = {
+  id: string
+  blocks: FlowChartBlock[]
+}
+
+export type FlowChartNode = {
+  type: 'flow_chart'
+  id: string
+  title?: string
+  steps: FlowChartStep[]
+}
+
+export type ListeningLayoutNode = TableNode | McqGroupNode | GapFillNode | ImageLabelNode | FlowChartNode
 
 export type ListeningLayout = {
   nodes: ListeningLayoutNode[]

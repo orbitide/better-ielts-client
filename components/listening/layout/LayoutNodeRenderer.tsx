@@ -3,6 +3,7 @@ import { TableNodeView } from './TableNodeView'
 import { MCQGroupNodeView } from './MCQGroupNodeView'
 import { GapFillNodeView } from './GapFillNodeView'
 import { ImageLabelNodeView } from './ImageLabelNodeView'
+import { FlowChartNodeView } from './FlowChartNodeView'
 
 export function LayoutNodeRenderer({ nodes }: { nodes: ListeningLayoutNode[] }) {
   return (
@@ -17,6 +18,8 @@ export function LayoutNodeRenderer({ nodes }: { nodes: ListeningLayoutNode[] }) 
             return <GapFillNodeView key={node.id} node={node} />
           case 'image_label':
             return <ImageLabelNodeView key={node.id} node={node} />
+          case 'flow_chart':
+            return <FlowChartNodeView key={node.id} node={node} />
         }
       })}
     </>
