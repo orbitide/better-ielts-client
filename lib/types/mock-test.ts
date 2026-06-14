@@ -13,6 +13,7 @@ export type MockTest = {
   durationMinutes: number
   sectionCount: number
   difficulty: 'beginner' | 'intermediate' | 'advanced'
+  accessTier: 'free' | 'pro' | 'elite'
 }
 
 // Detail view of a single mock test — sections are fetched separately via a paginated call
@@ -23,4 +24,5 @@ export type MockTestDetail = {
   type: 'academic' | 'general'
   durationMinutes: number
   difficulty: 'beginner' | 'intermediate' | 'advanced'
+  accessTier: 'free' | 'pro' | 'elite'
 }

@@ -5,6 +5,14 @@ export const getCurrentUser = async () => {
   return fetchCurrentUser()
 }
 
+export const getCurrentUserOrNull = async () => {
+  try {
+    return await fetchCurrentUser()
+  } catch {
+    return null
+  }
+}
+
 export const getBandHistory = async () => {
   return fetchBandHistory()
 }

@@ -1,9 +1,11 @@
 import { getAllMockTests, getMockTestSections } from '@/lib/data/mock-tests'
+import { getCurrentUserOrNull } from '@/lib/data/users'
+import { canAccess } from '@/lib/utils/plan'
 import Link from 'next/link'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
-import { Clock, ArrowRight, BookMarked, Headphones, PenLine, Mic } from 'lucide-react'
+import { Clock, ArrowRight, Lock, BookMarked, Headphones, PenLine, Mic } from 'lucide-react'
 
 export const metadata = {
   title: 'Mock Tests',
@@ -25,7 +27,8 @@ const skillIcon: Record<string, React.ElementType> = {
 }
 
 export default async function MockTestsPage() {
-  const tests = await getAllMockTests()
+  const [tests, user] = await Promise.all([getAllMockTests(), getCurrentUserOrNull()])
+  const userPlan = user?.plan ?? 'free'
   const sectionsByTestId = new Map(
     await Promise.all(
       tests.map(async (test) => [test.id, (await getMockTestSections(test.id)).items] as const),
@@ -60,45 +63,63 @@ export default async function MockTestsPage() {
 
         {/* Test cards */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {tests.map((test) => (
-            <div key={test.id} className="rounded-xl border bg-card p-6 flex flex-col gap-5">
-              <div>
-                <div className="flex items-start justify-between gap-3 mb-2">
-                  <h2 className="font-bold text-lg">{test.title}</h2>
-                  <Badge variant="secondary" className={difficultyBadge[test.difficulty]}>
-                    {test.difficulty.charAt(0).toUpperCase() + test.difficulty.slice(1)}
-                  </Badge>
-                </div>
-                <p className="text-sm text-muted-foreground">{test.description}</p>
-              </div>
-
-              {/* Section breakdown */}
-              <div className="grid grid-cols-2 gap-2">
-                {(sectionsByTestId.get(test.id) ?? []).map((section) => {
-                  const Icon = skillIcon[section.skill] ?? BookMarked
-                  return (
-                    <div key={section.contentId} className="flex items-center gap-2 text-sm text-muted-foreground rounded-lg bg-muted/50 px-3 py-2">
-                      <Icon className="h-3.5 w-3.5 shrink-0" />
-                      <span className="capitalize">{section.skill}</span>
-                      <span className="ml-auto tabular-nums">{section.durationMinutes}m</span>
+          {tests.map((test) => {
+            const locked = !canAccess(userPlan, test.accessTier)
+            return (
+              <div key={test.id} className={cn('rounded-xl border bg-card p-6 flex flex-col gap-5', locked && 'opacity-75')}>
+                <div>
+                  <div className="flex items-start justify-between gap-3 mb-2">
+                    <h2 className="font-bold text-lg">{test.title}</h2>
+                    <div className="flex items-center gap-2">
+                      {locked && (
+                        <Badge variant="secondary" className="gap-1">
+                          <Lock className="h-3 w-3" />
+                          {test.accessTier.charAt(0).toUpperCase() + test.accessTier.slice(1)}
+                        </Badge>
+                      )}
+                      <Badge variant="secondary" className={difficultyBadge[test.difficulty]}>
+                        {test.difficulty.charAt(0).toUpperCase() + test.difficulty.slice(1)}
+                      </Badge>
                     </div>
-                  )
-                })}
-              </div>
-
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Clock className="h-4 w-4" />
-                  <span>{test.durationMinutes} minutes total</span>
-                  <Badge variant="outline" className="ml-2">{test.type}</Badge>
+                  </div>
+                  <p className="text-sm text-muted-foreground">{test.description}</p>
                 </div>
-                <Link href={`/mock-test/${test.id}`} className={cn(buttonVariants(), 'gap-2')}>
-                  Start Test
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
+
+                {/* Section breakdown */}
+                <div className="grid grid-cols-2 gap-2">
+                  {(sectionsByTestId.get(test.id) ?? []).map((section) => {
+                    const Icon = skillIcon[section.skill] ?? BookMarked
+                    return (
+                      <div key={section.contentId} className="flex items-center gap-2 text-sm text-muted-foreground rounded-lg bg-muted/50 px-3 py-2">
+                        <Icon className="h-3.5 w-3.5 shrink-0" />
+                        <span className="capitalize">{section.skill}</span>
+                        <span className="ml-auto tabular-nums">{section.durationMinutes}m</span>
+                      </div>
+                    )
+                  })}
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Clock className="h-4 w-4" />
+                    <span>{test.durationMinutes} minutes total</span>
+                    <Badge variant="outline" className="ml-2">{test.type}</Badge>
+                  </div>
+                  {locked ? (
+                    <Link href="/pricing" className={cn(buttonVariants({ variant: 'outline' }), 'gap-2')}>
+                      <Lock className="h-4 w-4" />
+                      Upgrade to unlock
+                    </Link>
+                  ) : (
+                    <Link href={`/mock-test/${test.id}`} className={cn(buttonVariants(), 'gap-2')}>
+                      Start Test
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </div>
     </div>

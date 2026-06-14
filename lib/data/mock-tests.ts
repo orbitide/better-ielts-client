@@ -13,7 +13,8 @@ export const getAllMockTests = async (): Promise<MockTest[]> => {
 export const getMockTest = async (id: string): Promise<MockTestDetail | null> => {
   try {
     return (await fetchMockTest(id)) as MockTestDetail
-  } catch {
+  } catch (err) {
+    if ((err as Error & { status?: number }).status === 403) throw err
     return null
   }
 }
