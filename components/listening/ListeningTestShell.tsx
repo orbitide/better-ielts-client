@@ -23,6 +23,7 @@ import Link from 'next/link'
 import { RotateCcw } from 'lucide-react'
 import { LayoutNodeRenderer } from './layout/LayoutNodeRenderer'
 import { getLayoutAnswerKeys } from '@/lib/utils/listening-layout'
+import { submitListeningTest } from '@/lib/api/ielts'
 
 export function ListeningTestShell({ test }: { test: ListeningTest }) {
   const { startTest, submitTest, answers, setAnswer, resetTest, activeTestId, isSubmitted, _hasHydrated } = useTestStore()
@@ -269,7 +270,11 @@ export function ListeningTestShell({ test }: { test: ListeningTest }) {
         ) : (
           <Button
             size="sm"
-            onClick={() => { submitTest(); markCompleted(test.id) }}
+            onClick={() => {
+              submitTest()
+              markCompleted(test.id)
+              submitListeningTest(test.id, answers).catch((err) => console.error('Failed to save listening submission', err))
+            }}
             className="gap-2 rounded-md bg-[#2b2f36] text-white hover:bg-[#3a3f48]"
           >
             <CheckCircle className="size-4" />

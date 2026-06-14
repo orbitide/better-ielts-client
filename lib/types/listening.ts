@@ -126,3 +126,27 @@ export type ListeningLayoutNode = TableNode | McqGroupNode | GapFillNode | Image
 export type ListeningLayout = {
   nodes: ListeningLayoutNode[]
 }
+
+// ─── Submissions / history ─────────────────────────────────────────────────
+
+export type ListeningSubmissionSummary = {
+  id: string
+  listeningTestId: string
+  testTitle: string
+  score: number
+  totalQuestions: number
+  band: number
+  createdAt: string
+}
+
+export type ListeningSubmissionAnswer = {
+  questionNumber: number
+  stem: string
+  userAnswer: string | null
+  correctAnswer: string
+  isCorrect: boolean
+}
+
+export type ListeningSubmissionDetail = ListeningSubmissionSummary & {
+  answers: ListeningSubmissionAnswer[]
+}

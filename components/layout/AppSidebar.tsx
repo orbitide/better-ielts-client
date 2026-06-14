@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { LayoutDashboard, BookMarked, Headphones, PenLine, Mic, ClipboardList, Brain, CalendarDays, CreditCard, Calculator, GraduationCap, PhoneCall } from 'lucide-react'
+import { LayoutDashboard, BookMarked, Headphones, PenLine, Mic, ClipboardList, Brain, CalendarDays, CreditCard, Calculator, GraduationCap, PhoneCall, History } from 'lucide-react'
 import { BrandMark } from './BrandMark'
 import { BrandName } from './BrandName'
 import { SidebarNavLink } from './SidebarNavLink'
@@ -17,6 +17,7 @@ const planLabel: Record<string, string> = {
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/study-plan', label: 'Study Plan', icon: CalendarDays },
+  { href: '/history', label: 'History', icon: History },
   { type: 'divider', label: 'Practice' },
   { href: '/practice/reading', label: 'Reading', icon: BookMarked, matchPaths: ['/practice/reading', '/reading'] },
   { href: '/practice/listening', label: 'Listening', icon: Headphones, matchPaths: ['/practice/listening', '/listening'] },

@@ -178,3 +178,27 @@ export type ReadingLayoutNode =
 export type ReadingLayout = {
   nodes: ReadingLayoutNode[]
 }
+
+// ─── Submissions / history ─────────────────────────────────────────────────
+
+export type ReadingSubmissionSummary = {
+  id: string
+  readingTestId: string
+  testTitle: string
+  score: number
+  totalQuestions: number
+  band: number
+  createdAt: string
+}
+
+export type ReadingSubmissionAnswer = {
+  questionNumber: number
+  stem: string
+  userAnswer: string | null
+  correctAnswer: string
+  isCorrect: boolean
+}
+
+export type ReadingSubmissionDetail = ReadingSubmissionSummary & {
+  answers: ReadingSubmissionAnswer[]
+}

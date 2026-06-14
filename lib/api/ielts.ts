@@ -2,6 +2,8 @@ import { httpClient } from '@/lib/api/http'
 import type { PagedResult } from '@/lib/types/paged-result'
 import type { WritingSubmission } from '@/lib/types/writing'
 import type { SpeakingSubmission } from '@/lib/types/speaking'
+import type { ReadingSubmissionDetail, ReadingSubmissionSummary } from '@/lib/types/reading'
+import type { ListeningSubmissionDetail, ListeningSubmissionSummary } from '@/lib/types/listening'
 
 // ─── Listening ───────────────────────────────────────────────────────────────
 
@@ -32,6 +34,21 @@ export async function fetchListeningTest(id: string) {
   )
 
   return { ...test, sections: sectionsWithQuestions } as unknown
+}
+
+export async function submitListeningTest(listeningTestId: string, answersJson: Record<string, string>) {
+  const { data } = await httpClient.post('/api/ielts/listening/submissions', { listeningTestId, answersJson })
+  return data.data as ListeningSubmissionDetail
+}
+
+export async function fetchMyListeningSubmissions(page = 1, pageSize = 20) {
+  const { data } = await httpClient.get('/api/ielts/listening/submissions', { params: { page, pageSize } })
+  return data.data as PagedResult<ListeningSubmissionSummary>
+}
+
+export async function fetchListeningSubmission(id: string) {
+  const { data } = await httpClient.get(`/api/ielts/listening/submissions/${id}`)
+  return data.data as ListeningSubmissionDetail
 }
 
 // ─── Reading ─────────────────────────────────────────────────────────────────
@@ -65,6 +82,21 @@ export async function fetchReadingTest(id: string) {
   return { ...test, sections: sectionsWithQuestions } as unknown
 }
 
+export async function submitReadingTest(readingTestId: string, answersJson: Record<string, string>) {
+  const { data } = await httpClient.post('/api/ielts/reading/submissions', { readingTestId, answersJson })
+  return data.data as ReadingSubmissionDetail
+}
+
+export async function fetchMyReadingSubmissions(page = 1, pageSize = 20) {
+  const { data } = await httpClient.get('/api/ielts/reading/submissions', { params: { page, pageSize } })
+  return data.data as PagedResult<ReadingSubmissionSummary>
+}
+
+export async function fetchReadingSubmission(id: string) {
+  const { data } = await httpClient.get(`/api/ielts/reading/submissions/${id}`)
+  return data.data as ReadingSubmissionDetail
+}
+
 // ─── Writing ─────────────────────────────────────────────────────────────────
 
 export async function fetchWritingTasks(page = 1, pageSize = 50, type?: string) {
@@ -82,6 +114,11 @@ export async function fetchWritingTask(id: string) {
 export async function submitWritingSubmission(writingTaskId: string, response: string, wordCount: number) {
   const { data } = await httpClient.post('/api/ielts/writing/submissions', { writingTaskId, response, wordCount })
   return data.data as WritingSubmission
+}
+
+export async function fetchMyWritingSubmissions(page = 1, pageSize = 20) {
+  const { data } = await httpClient.get('/api/ielts/writing/submissions', { params: { page, pageSize } })
+  return data.data as PagedResult<WritingSubmission>
 }
 
 // ─── Speaking ────────────────────────────────────────────────────────────────
@@ -113,6 +150,11 @@ export async function uploadSpeakingAudio(audio: Blob) {
 export async function submitSpeakingSubmission(speakingSessionId: string, audioUrl?: string, notes?: string) {
   const { data } = await httpClient.post('/api/ielts/speaking/submissions', { speakingSessionId, audioUrl, notes })
   return data.data as SpeakingSubmission
+}
+
+export async function fetchMySpeakingSubmissions(page = 1, pageSize = 20) {
+  const { data } = await httpClient.get('/api/ielts/speaking/submissions', { params: { page, pageSize } })
+  return data.data as PagedResult<SpeakingSubmission>
 }
 
 // ─── Vocabulary ───────────────────────────────────────────────────────────────

@@ -22,6 +22,7 @@ import { ExamToolbar, ExamSectionTab } from '@/components/exam/ExamToolbar'
 import { ExamFooter } from '@/components/exam/ExamFooter'
 import { cn } from '@/lib/utils'
 import { examExitHrefs } from '@/lib/utils/exam-routes'
+import { submitReadingTest } from '@/lib/api/ielts'
 import type { ReadingTest } from '@/lib/types/reading'
 import { ChevronLeft, ChevronRight, Clock, CheckCircle } from 'lucide-react'
 
@@ -200,7 +201,11 @@ export function ReadingTestShell({ test }: ReadingTestShellProps) {
         ) : (
           <Button
             size="sm"
-            onClick={() => { submitTest(); markCompleted(test.id) }}
+            onClick={() => {
+              submitTest()
+              markCompleted(test.id)
+              submitReadingTest(test.id, answers).catch((err) => console.error('Failed to save reading submission', err))
+            }}
             className="gap-2 rounded-md bg-[#2b2f36] text-white hover:bg-[#3a3f48]"
           >
             <CheckCircle className="size-4" />
