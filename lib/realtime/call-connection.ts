@@ -11,6 +11,7 @@ const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000').rep
 
 let connection: HubConnection | null = null
 let startPromise: Promise<void> | null = null
+const reconnectedHandlers = new Set<() => void>()
 
 function getConnection(): HubConnection {
   if (!connection) {
@@ -19,14 +20,17 @@ function getConnection(): HubConnection {
       .withAutomaticReconnect()
       .configureLogging(LogLevel.Warning)
       .build()
+    connection.onreconnected(() => {
+      reconnectedHandlers.forEach((handler) => handler())
+    })
   }
   return connection
 }
 
 export function onReconnected(handler: () => void) {
-  const conn = getConnection()
-  conn.onreconnected(handler)
-  return () => { /* SignalR has no off() for onreconnected; handler is removed when connection is discarded */ }
+  getConnection()
+  reconnectedHandlers.add(handler)
+  return () => reconnectedHandlers.delete(handler)
 }
 
 export async function ensureCallConnection(): Promise<HubConnection> {

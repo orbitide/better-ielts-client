@@ -97,6 +97,7 @@ export function CallShell() {
   const [matchProgress, setMatchProgress] = useState(0)
   const [noMatchMessage, setNoMatchMessage] = useState<string | null>(null)
   const [queueCount, setQueueCount] = useState<number | null>(null)
+  const [connectionError, setConnectionError] = useState(false)
   const [callSeconds, setCallSeconds] = useState(0)
   const [isMuted, setIsMuted] = useState(false)
   const [isSpeakerMuted, setIsSpeakerMuted] = useState(false)
@@ -297,7 +298,9 @@ export function CallShell() {
   // Hub event subscriptions — registered once for the lifetime of this component
   useEffect(() => {
     // Connect early so the queue count is live even before the user starts matching
-    void ensureCallConnection().catch(() => {})
+    void ensureCallConnection()
+      .then(() => setConnectionError(false))
+      .catch(() => setConnectionError(true))
 
     const offMatchFound = onMatchFound((payload) => {
       clearInterval_()
@@ -392,6 +395,12 @@ export function CallShell() {
       else next.add(id)
       return next
     })
+  }
+
+  function retryConnection() {
+    void ensureCallConnection()
+      .then(() => setConnectionError(false))
+      .catch(() => setConnectionError(true))
   }
 
   function startMatching() {
@@ -504,6 +513,15 @@ export function CallShell() {
               </div>
 
               <div className="p-4">
+                {connectionError && (
+                  <div className="mb-3 flex items-center justify-between gap-3 rounded border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                    <span>Couldn&apos;t connect to the speaking service.</span>
+                    <Button variant="outline" size="sm" onClick={retryConnection}>
+                      Retry
+                    </Button>
+                  </div>
+                )}
+
                 {noMatchMessage && (
                   <div className="mb-3 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-400">
                     {noMatchMessage}
@@ -554,7 +572,7 @@ export function CallShell() {
               <div className="border-t border-black/8 p-4 dark:border-white/8">
                 <Button
                   onClick={startMatching}
-                  disabled={topicsLoading || !!topicsError}
+                  disabled={topicsLoading || !!topicsError || connectionError}
                   className="w-full rounded-md bg-[#2b2f36] text-white hover:bg-[#3a3f48] disabled:opacity-50"
                 >
                   Find a Partner

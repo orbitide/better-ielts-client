@@ -6,6 +6,7 @@ import { fetchSubscription, fetchBillingHistory } from '@/lib/api/user'
 import type { User } from '@/lib/types/user'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { LoadingSkeleton } from '@/components/shared/LoadingSkeleton'
+import { ErrorState } from '@/components/shared/ErrorState'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button-variants'
@@ -47,9 +48,12 @@ export function SubscriptionView() {
   const [user, setUser] = useState<User | null>(null)
   const [subscription, setSubscription] = useState<Subscription | null>(null)
   const [billingHistory, setBillingHistory] = useState<BillingHistory | null>(null)
+  const [error, setError] = useState(false)
+  const [retryKey, setRetryKey] = useState(0)
 
   useEffect(() => {
     let cancelled = false
+    setError(false)
     Promise.all([getCurrentUser(), fetchSubscription(), fetchBillingHistory(1, 10)]).then(
       ([userRes, subscriptionRes, billingHistoryRes]) => {
         if (cancelled) return
@@ -57,11 +61,18 @@ export function SubscriptionView() {
         setSubscription(subscriptionRes)
         setBillingHistory(billingHistoryRes)
       },
-    )
+    ).catch(() => {
+      if (cancelled) return
+      setError(true)
+    })
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [retryKey])
+
+  if (error) {
+    return <ErrorState onRetry={() => setRetryKey((k) => k + 1)} />
+  }
 
   if (!user || !subscription || !billingHistory) {
     return <LoadingSkeleton variant="page" />

@@ -7,6 +7,7 @@ import { Progress } from '@/components/ui/progress'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { BandBadge } from '@/components/shared/BandBadge'
 import { LoadingSkeleton } from '@/components/shared/LoadingSkeleton'
+import { ErrorState } from '@/components/shared/ErrorState'
 import { WeeklyCalendarClient } from '@/components/study-plan/WeeklyCalendarClient'
 import { CreatePlanDialog } from '@/components/study-plan/CreatePlanDialog'
 import { fetchCurrentUser } from '@/lib/api/user'
@@ -27,9 +28,13 @@ export function StudyPlanShell() {
   const [user, setUser] = useState<User | null>(null)
   const [plan, setPlan] = useState<StudyPlan | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
+  const [retryKey, setRetryKey] = useState(0)
 
   useEffect(() => {
     let active = true
+    setError(false)
+    setLoading(true)
     Promise.all([
       fetchCurrentUser(),
       fetchCurrentStudyPlan().catch(() => null),
@@ -38,11 +43,15 @@ export function StudyPlanShell() {
       setUser(userData)
       setPlan(normalizePlan(planData as StudyPlan | null))
       setLoading(false)
+    }).catch(() => {
+      if (!active) return
+      setError(true)
+      setLoading(false)
     })
     return () => {
       active = false
     }
-  }, [])
+  }, [retryKey])
 
   const totalCompletedMinutes = plan?.days.reduce(
     (sum, d) => sum + d.tasks.filter((t) => t.status === 'completed').reduce((s, t) => s + t.durationMinutes, 0),
@@ -62,8 +71,12 @@ export function StudyPlanShell() {
     })
   }
 
-  if (loading || !user) {
+  if (loading) {
     return <LoadingSkeleton variant="page" />
+  }
+
+  if (error || !user) {
+    return <ErrorState onRetry={() => setRetryKey((k) => k + 1)} />
   }
 
   if (!plan) {

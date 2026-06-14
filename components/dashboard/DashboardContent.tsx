@@ -19,6 +19,7 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { BandBadge } from "@/components/shared/BandBadge";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { LoadingSkeleton } from "@/components/shared/LoadingSkeleton";
+import { ErrorState } from "@/components/shared/ErrorState";
 import {
     BookMarked,
     Headphones,
@@ -58,9 +59,13 @@ export function DashboardContent() {
     const [studyPlan, setStudyPlan] = useState<StudyPlan | null>(null);
     const [recentActivity, setRecentActivity] = useState<RecentActivity[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(false);
+    const [retryKey, setRetryKey] = useState(0);
 
     useEffect(() => {
         let active = true;
+        setError(false);
+        setLoading(true);
         Promise.all([
             fetchCurrentUser(),
             fetchBandHistory(),
@@ -73,14 +78,22 @@ export function DashboardContent() {
             setStudyPlan(studyPlanData as StudyPlan | null);
             setRecentActivity(activityData);
             setLoading(false);
+        }).catch(() => {
+            if (!active) return;
+            setError(true);
+            setLoading(false);
         });
         return () => {
             active = false;
         };
-    }, []);
+    }, [retryKey]);
 
-    if (loading || !user) {
+    if (loading) {
         return <LoadingSkeleton variant="dashboard"/>;
+    }
+
+    if (error || !user) {
+        return <ErrorState onRetry={() => setRetryKey((k) => k + 1)}/>;
     }
 
     const todayPlan = studyPlan
