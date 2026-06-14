@@ -43,7 +43,7 @@ export class PendingIceQueue {
 
   add(pc: RTCPeerConnection, candidate: RTCIceCandidateInit) {
     if (this.ready) {
-      void pc.addIceCandidate(candidate)
+      pc.addIceCandidate(candidate).catch((err) => console.error('Failed to add ICE candidate', err))
     } else {
       this.queue.push(candidate)
     }
@@ -51,7 +51,9 @@ export class PendingIceQueue {
 
   flush(pc: RTCPeerConnection) {
     this.ready = true
-    for (const candidate of this.queue) void pc.addIceCandidate(candidate)
+    for (const candidate of this.queue) {
+      pc.addIceCandidate(candidate).catch((err) => console.error('Failed to add ICE candidate', err))
+    }
     this.queue = []
   }
 }

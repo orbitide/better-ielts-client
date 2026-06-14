@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchCurrentUser, fetchBandHistory } from "@/lib/api/user";
+import { fetchCurrentUser, fetchBandHistory, fetchRecentActivity } from "@/lib/api/user";
 import { fetchCurrentStudyPlan } from "@/lib/api/ielts";
 import { BandScoreRadar } from "@/components/charts/BandScoreRadar";
 import { ProgressOverTime } from "@/components/charts/ProgressOverTime";
@@ -56,6 +56,7 @@ export function DashboardContent() {
         Awaited<ReturnType<typeof fetchBandHistory>>
     >([]);
     const [studyPlan, setStudyPlan] = useState<StudyPlan | null>(null);
+    const [recentActivity, setRecentActivity] = useState<RecentActivity[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -64,11 +65,13 @@ export function DashboardContent() {
             fetchCurrentUser(),
             fetchBandHistory(),
             fetchCurrentStudyPlan().catch(() => null),
-        ]).then(([userData, bandHistoryData, studyPlanData]) => {
+            fetchRecentActivity().catch(() => []),
+        ]).then(([userData, bandHistoryData, studyPlanData, activityData]) => {
             if (!active) return;
             setUser(userData);
             setBandHistory(bandHistoryData);
             setStudyPlan(studyPlanData as StudyPlan | null);
+            setRecentActivity(activityData);
             setLoading(false);
         });
         return () => {
@@ -79,8 +82,6 @@ export function DashboardContent() {
     if (loading || !user) {
         return <LoadingSkeleton variant="dashboard"/>;
     }
-
-    const recentActivity: RecentActivity[] = [];
 
     const todayPlan = studyPlan
         ? (studyPlan.days.find(
@@ -347,6 +348,11 @@ export function DashboardContent() {
                         <CardTitle className="text-base">Recent Activity</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-2">
+                        {recentActivity.length === 0 && (
+                            <p className="text-sm text-muted-foreground py-2">
+                                No activity yet. Start a practice test to see your progress here.
+                            </p>
+                        )}
                         {recentActivity.map((activity) => {
                             const Icon = activityIcons[activity.type] ?? TrendingUp;
                             return (

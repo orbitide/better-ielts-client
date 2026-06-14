@@ -1,4 +1,4 @@
-import { fetchCurrentUser, fetchBandHistory } from '@/lib/api/user'
+import { fetchCurrentUser, fetchBandHistory, fetchRecentActivity } from '@/lib/api/user'
 import type { RecentActivity } from '@/lib/types/user'
 
 export const getCurrentUser = async () => {
@@ -10,5 +10,5 @@ export const getBandHistory = async () => {
 }
 
 export const getRecentActivity = async (): Promise<RecentActivity[]> => {
-  return []
+  return fetchRecentActivity()
 }

@@ -1,8 +1,10 @@
 import { getCurrentUser } from '@/lib/data/users'
+import { fetchSubscription, fetchBillingHistory } from '@/lib/api/user'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button-variants'
+import { formatDate } from '@/lib/utils/format'
 import { Check } from 'lucide-react'
 import Link from 'next/link'
 
@@ -36,10 +38,14 @@ const planFeatures = {
 } as const
 
 export default async function SubscriptionPage() {
-  const user = await getCurrentUser()
+  const [user, subscription, billingHistory] = await Promise.all([
+    getCurrentUser(),
+    fetchSubscription(),
+    fetchBillingHistory(1, 10),
+  ])
   const plan = planDetails[user.plan as keyof typeof planDetails] ?? planDetails.free
   const features = planFeatures[user.plan as keyof typeof planFeatures] ?? planFeatures.free
-  const nextBilling = '2026-07-01'
+  const nextBilling = formatDate(subscription.renewsAt)
 
   return (
     <div className="p-4 sm:p-6 space-y-6 max-w-3xl mx-auto min-h-full">
@@ -91,7 +97,24 @@ export default async function SubscriptionPage() {
             <CardDescription>Your past invoices and payments</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">No billing history available.</p>
+            {billingHistory.items.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No billing history available.</p>
+            ) : (
+              <ul className="divide-y">
+                {billingHistory.items.map((record) => (
+                  <li key={record.id} className="flex items-center justify-between py-3 text-sm">
+                    <div>
+                      <p className="font-medium capitalize">{record.plan} plan</p>
+                      <p className="text-muted-foreground">{formatDate(record.paidAt)}</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="font-medium">£{record.amount}</span>
+                      <Badge variant="secondary" className="capitalize font-normal">{record.status}</Badge>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardContent>
         </Card>
       )}
