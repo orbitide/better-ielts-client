@@ -15,6 +15,7 @@ import { examExitHrefs } from '@/lib/utils/exam-routes'
 import { useProgressStore } from '@/lib/store/progress-store'
 import { uploadSpeakingAudio, submitSpeakingSubmission } from '@/lib/api/ielts'
 import type { SpeakingSubmission } from '@/lib/types/speaking'
+import { SPEAKING_CATEGORY_GUIDANCE } from '@/lib/constants/speaking-taxonomy'
 
 export function SpeakingSessionShell({ session }: { session: SpeakingSession }) {
   const { markCompleted } = useProgressStore()
@@ -217,6 +218,9 @@ export function SpeakingSessionShell({ session }: { session: SpeakingSession }) 
           <div>
             <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Part {currentPart.part}</p>
             <h2 className="text-xl font-bold">{currentPart.topic}</h2>
+            {currentPart.category && SPEAKING_CATEGORY_GUIDANCE[currentPart.category] && (
+              <p className="mt-1 text-sm text-muted-foreground">{SPEAKING_CATEGORY_GUIDANCE[currentPart.category]}</p>
+            )}
           </div>
 
           {/* Cue card (Part 2) */}

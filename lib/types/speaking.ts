@@ -1,5 +1,6 @@
 export type SpeakingPart = {
   part: 1 | 2 | 3
+  category?: string
   topic: string
   questions: string[]
   cueCardPrompt?: string
