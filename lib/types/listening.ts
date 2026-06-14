@@ -85,6 +85,7 @@ export type GapFillNode = {
   id: string
   title?: string
   blocks: GapFillBlock[]
+  wordBank?: string[] // optional reference list shown to students (e.g. Summary Completion with word bank)
 }
 
 export type ImageLabelPoint = {

@@ -1,6 +1,8 @@
 export type WritingTask1 = {
   id: string
   type: 'task1'
+  category: 'academic' | 'general_training'
+  taskFormat?: string
   title: string
   prompt: string
   imageUrl: string
@@ -13,6 +15,8 @@ export type WritingTask1 = {
 export type WritingTask2 = {
   id: string
   type: 'task2'
+  category: 'academic' | 'general_training'
+  taskFormat?: string
   title: string
   prompt: string
   wordMinimum: number

@@ -9,6 +9,7 @@ import { useTestStore } from '@/lib/store/test-store'
 import { BandBadge } from '@/components/shared/BandBadge'
 import { ExamResultsScreen } from '@/components/exam/ExamResultsScreen'
 import { examExitHrefs } from '@/lib/utils/exam-routes'
+import { getLayoutAnswerKeys } from '@/lib/utils/reading-layout'
 
 interface AnswerReviewProps {
   test: ReadingTest
@@ -29,17 +30,22 @@ function calculateBand(score: number, total: number): number {
 export function AnswerReview({ test, answers }: AnswerReviewProps) {
   const { resetTest } = useTestStore()
   const allQuestions = test.sections.flatMap((s) => s.questions)
+  const allLayoutAnswerKeys = test.sections.flatMap((s) => getLayoutAnswerKeys(s.layout?.nodes))
 
-  const correct = allQuestions.filter((q) => {
+  const correctQuestions = allQuestions.filter((q) => {
     const ans = answers[q.id]?.trim().toLowerCase()
-    const correct = q.type === 'fill-blank' || q.type === 'matching' || q.type === 'mcq'
-      ? (q as any).correctAnswer?.toLowerCase()
-      : (q as any).correctAnswer?.toLowerCase()
+    const correct = (q as any).correctAnswer?.toLowerCase()
     return ans === correct
   })
 
-  const score = correct.length
-  const total = allQuestions.length
+  const correctLayout = allLayoutAnswerKeys.filter((k) => {
+    const ans = answers[k.inputId]?.trim().toLowerCase()
+    const correct = k.correctAnswer.toLowerCase()
+    return ans === correct
+  })
+
+  const score = correctQuestions.length + correctLayout.length
+  const total = allQuestions.length + allLayoutAnswerKeys.length
   const band = calculateBand(score, total)
 
   return (

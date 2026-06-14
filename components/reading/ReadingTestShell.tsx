@@ -10,9 +10,12 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { CountdownTimer } from '@/components/shared/CountdownTimer'
 import { McqQuestion } from './McqQuestion'
 import { TfngQuestion } from './TfngQuestion'
+import { YnngQuestion } from './YnngQuestion'
 import { MatchingQuestion } from './MatchingQuestion'
 import { FillBlankQuestion } from './FillBlankQuestion'
 import { AnswerReview } from './AnswerReview'
+import { LayoutNodeRenderer } from './layout/LayoutNodeRenderer'
+import { getLayoutAnswerKeys } from '@/lib/utils/reading-layout'
 import { ResizableSplitPane } from '@/components/shared/ResizableSplitPane'
 import { ExamIntroScreen } from '@/components/exam/ExamIntroScreen'
 import { ExamToolbar, ExamSectionTab } from '@/components/exam/ExamToolbar'
@@ -42,6 +45,8 @@ export function ReadingTestShell({ test }: ReadingTestShellProps) {
 
   const currentSection = test.sections[sectionIndex]
   const allQuestions = test.sections.flatMap((s) => s.questions)
+  const allLayoutAnswerKeys = test.sections.flatMap((s) => getLayoutAnswerKeys(s.layout?.nodes))
+  const totalQuestions = allQuestions.length + allLayoutAnswerKeys.length
 
   const handleStart = () => {
     startTest(test.id, test.durationMinutes * 60)
@@ -98,7 +103,7 @@ export function ReadingTestShell({ test }: ReadingTestShellProps) {
               <CountdownTimer seconds={timeRemaining} warningThreshold={600} className="text-white" />
             </span>
             <span className="rounded bg-white/10 px-2 py-0.5 font-mono text-xs tabular-nums">
-              {Object.keys(answers).length}/{allQuestions.length}
+              {Object.keys(answers).length}/{totalQuestions}
             </span>
           </div>
         }
@@ -133,7 +138,10 @@ export function ReadingTestShell({ test }: ReadingTestShellProps) {
                 <h2 className="mb-4 text-base font-semibold text-foreground">{currentSection.passage.title}</h2>
                 <div className={cn('max-w-none leading-[1.75] text-foreground/90', fontSizes[fontSize])}>
                   {currentSection.passage.body.split('\n\n').map((para, i) => (
-                    <p key={i} className="mb-4">{para}</p>
+                    <p key={i} className="mb-4">
+                      <span className="font-bold mr-2">{String.fromCharCode(65 + i)}</span>
+                      {para}
+                    </p>
                   ))}
                 </div>
               </div>
@@ -143,16 +151,27 @@ export function ReadingTestShell({ test }: ReadingTestShellProps) {
         right={
           <ScrollArea className="h-full bg-[#fafafa] dark:bg-[#161616]">
             <div className="space-y-4 p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Questions {currentSection.questions[0]?.questionNumber}–{currentSection.questions[currentSection.questions.length - 1]?.questionNumber}
-              </p>
+              {(() => {
+                const currentSectionLayoutKeys = getLayoutAnswerKeys(currentSection.layout?.nodes)
+                const currentSectionQuestionNumbers = [
+                  ...currentSection.questions.map((q) => q.questionNumber),
+                  ...currentSectionLayoutKeys.map((k) => k.questionNumber),
+                ].sort((a, b) => a - b)
+                return (
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Questions {currentSectionQuestionNumbers[0]}–{currentSectionQuestionNumbers[currentSectionQuestionNumbers.length - 1]}
+                  </p>
+                )
+              })()}
               {currentSection.questions.map((q) => {
                 if (q.type === 'mcq') return <McqQuestion key={q.id} question={q} />
                 if (q.type === 'tfng') return <TfngQuestion key={q.id} question={q} />
+                if (q.type === 'ynng') return <YnngQuestion key={q.id} question={q} />
                 if (q.type === 'matching') return <MatchingQuestion key={q.id} question={q} />
                 if (q.type === 'fill-blank') return <FillBlankQuestion key={q.id} question={q} />
                 return null
               })}
+              {currentSection.layout?.nodes && <LayoutNodeRenderer nodes={currentSection.layout.nodes} />}
             </div>
           </ScrollArea>
         }

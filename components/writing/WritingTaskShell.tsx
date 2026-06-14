@@ -20,6 +20,7 @@ import { examExitHrefs } from '@/lib/utils/exam-routes'
 import { useProgressStore } from '@/lib/store/progress-store'
 import { submitWritingSubmission } from '@/lib/api/ielts'
 import type { WritingSubmission } from '@/lib/types/writing'
+import { TASK_FORMAT_GUIDANCE } from '@/lib/constants/writing-taxonomy'
 
 export function WritingTaskShell({ task }: { task: WritingTask }) {
   const { markCompleted } = useProgressStore()
@@ -44,6 +45,8 @@ export function WritingTaskShell({ task }: { task: WritingTask }) {
     }
   }
 
+  const formatGuidance = task.taskFormat ? TASK_FORMAT_GUIDANCE[task.taskFormat] : undefined
+
   const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0
   const wordProgress = Math.min(100, (wordCount / task.wordMinimum) * 100)
 
@@ -66,6 +69,7 @@ export function WritingTaskShell({ task }: { task: WritingTask }) {
         meta={`${task.timeMinutes} minutes · Minimum ${task.wordMinimum} words`}
         instructions={[
           task.prompt,
+          ...(formatGuidance ? [formatGuidance] : []),
           task.type === 'task1'
             ? 'Summarise the visual information in your own words.'
             : 'Write a clear, well-structured essay with an introduction, body paragraphs, and conclusion.',
@@ -197,6 +201,9 @@ export function WritingTaskShell({ task }: { task: WritingTask }) {
         <div className="border-b p-4 max-h-48 overflow-y-auto shrink-0">
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Task Prompt</p>
           <p className="text-sm leading-relaxed mb-4">{task.prompt}</p>
+          {formatGuidance && (
+            <p className="text-sm leading-relaxed text-muted-foreground mb-4">{formatGuidance}</p>
+          )}
           {task.type === 'task1' && task.imageUrl && (
             <img src={task.imageUrl} alt={task.imageAlt} className="w-full rounded-lg border object-cover" />
           )}
@@ -230,6 +237,9 @@ export function WritingTaskShell({ task }: { task: WritingTask }) {
               <div className="p-4">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Task Prompt</p>
                 <p className="text-sm leading-relaxed mb-4">{task.prompt}</p>
+                {formatGuidance && (
+                  <p className="text-sm leading-relaxed text-muted-foreground mb-4">{formatGuidance}</p>
+                )}
                 {task.type === 'task1' && task.imageUrl && (
                   <img src={task.imageUrl} alt={task.imageAlt} className="w-full rounded-lg border object-cover" />
                 )}
